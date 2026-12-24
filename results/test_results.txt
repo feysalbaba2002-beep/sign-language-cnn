@@ -1,0 +1,49 @@
+TRIAL RUN: too few people. Do not use these numbers in the thesis
+
+Test accuracy: 9.2% (24 of 260)
+Epochs trained: 40
+
+              precision    recall  f1-score   support
+
+           A      0.077     1.000     0.143        10
+           B      1.000     0.400     0.571        10
+           C      0.000     0.000     0.000        10
+           D      0.000     0.000     0.000        10
+           E      0.000     0.000     0.000        10
+           F      0.000     0.000     0.000        10
+           G      0.000     0.000     0.000        10
+           H      0.000     0.000     0.000        10
+           I      0.000     0.000     0.000        10
+           J      0.000     0.000     0.000        10
+           K      0.000     0.000     0.000        10
+           L      0.000     0.000     0.000        10
+           M      0.000     0.000     0.000        10
+           N      0.000     0.000     0.000        10
+           O      0.000     0.000     0.000        10
+           P      0.000     0.000     0.000        10
+           Q      0.000     0.000     0.000        10
+           R      0.000     0.000     0.000        10
+           S      0.000     0.000     0.000        10
+           T      0.000     0.000     0.000        10
+           U      0.000     0.000     0.000        10
+           V      0.000     0.000     0.000        10
+           W      0.167     1.000     0.286        10
+           X      0.000     0.000     0.000        10
+           Y      0.000     0.000     0.000        10
+           Z      0.000     0.000     0.000        10
+
+    accuracy                          0.092       260
+   macro avg      0.048     0.092     0.038       260
+weighted avg      0.048     0.092     0.038       260
+
+Most common mistakes:
+  C read as A: 10 times
+  D read as W: 10 times
+  E read as A: 10 times
+  G read as T: 10 times
+  I read as A: 10 times
+  J read as A: 10 times
+  K read as W: 10 times
+  L read as A: 10 times
+  N read as T: 10 times
+  O read as A: 10 times

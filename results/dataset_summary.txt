@@ -1,0 +1,8 @@
+TRIAL RUN: too few people. Do not use these numbers in the thesis
+
+Photos used: 520
+Broken files skipped: 0
+Copies skipped: 0
+Training: 208 photos (40%) - P01
+Validation: 52 photos (10%) - photos 09-10 of P01
+Test: 260 photos (50%) - P02
