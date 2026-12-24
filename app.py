@@ -5,6 +5,7 @@ Static Sign Language Alphabet Recognition System using CNN
 Run:  python app.py
 
 Show a hand sign inside the green box, or upload a photo.
+The app finds the hand and draws it as a skeleton, the same way as train.py.
 The trained CNN gives every letter a score, and the app shows the highest one.
 Works without internet.
 """
@@ -23,6 +24,7 @@ import numpy as np
 from PIL import Image, ImageTk
 
 from capture import BOX_SHARE          # same green box as when the photos were taken
+from hand import draw, find_hand, skeleton   # same preparation as in train.py
 
 HERE = Path(__file__).resolve().parent
 MODEL_FILE = HERE / "model" / "sign_cnn.keras"
@@ -40,13 +42,13 @@ class Recognizer:
         from tensorflow import keras
         self.model = keras.models.load_model(MODEL_FILE)
         self.labels = json.loads(LABELS_FILE.read_text())
-        self.size = self.model.input_shape[1]                      # 96
-        self.scores(np.zeros((self.size, self.size, 3), np.uint8))  # warm up
+        size = self.model.input_shape[1]                      # 96
+        find_hand(np.zeros((size, size, 3), np.uint8))        # warm up both models
+        self.scores(np.array([[0, 0], [1, 1]] + [[0, 1]] * 19))
 
-    def scores(self, image):
-        """One score per letter. Same preparation as train.py."""
-        image = cv2.resize(image, (self.size, self.size), interpolation=cv2.INTER_AREA)
-        image = cv2.cvtColor(image, cv2.COLOR_BGR2RGB).astype("float32")
+    def scores(self, points):
+        """One score per letter for the 21 points of a hand."""
+        image = skeleton(points).astype("float32")
         # No division by 255 here: the model does it in its first layer
         return np.asarray(self.model(image[None], training=False))[0]
 
@@ -67,14 +69,9 @@ def shrink(image, width, height):
 
 
 def read_photo(path):
-    """Read a photo upright and cut the middle square. None if it cannot be opened."""
-    image = cv2.imdecode(np.fromfile(path, np.uint8), cv2.IMREAD_COLOR)
-    if image is None:
-        return None
-    height, width = image.shape[:2]
-    side = min(height, width)
-    top, left = (height - side) // 2, (width - side) // 2
-    return image[top:top + side, left:left + side]
+    """Read the whole photo, upright. None if it cannot be opened."""
+    data = np.fromfile(path, np.uint8)
+    return cv2.imdecode(data, cv2.IMREAD_COLOR) if data.size else None
 
 
 # ---------- The window ----------
@@ -129,6 +126,10 @@ class App:
         self.view.delete("all")
         self.view.create_image(VIEW_WIDTH // 2, VIEW_HEIGHT // 2, image=self.photo)
 
+    def show_no_hand(self):
+        self.clear("Show one hand clearly")
+        self.letter.config(text="No hand found", font=("Arial", 28, "bold"))
+
     def show_result(self, scores):
         best = np.argsort(scores)[::-1][:3]
         labels = self.recognizer.labels
@@ -164,9 +165,14 @@ class App:
         frame = shrink(frame, 640, 640)            # the same size as in capture.py
         x, y, side = green_box(frame)
 
-        # The CNN sees the box NOT mirrored, just like the saved photos
-        self.recent.append(self.recognizer.scores(frame[y:y + side, x:x + side]))
-        self.show_result(np.mean(self.recent, axis=0))
+        # Search only the box, NOT mirrored, just like the saved photos
+        points = find_hand(frame[y:y + side, x:x + side])
+        if points is None:
+            self.show_no_hand()
+        else:
+            self.recent.append(self.recognizer.scores(points))
+            self.show_result(np.mean(self.recent, axis=0))
+            draw(frame, points + (x, y), 2)
 
         # The person sees a mirrored picture, just like in capture.py
         screen = cv2.flip(frame, 1)
@@ -200,8 +206,14 @@ class App:
                                  parent=self.root)
             return
         self.stop_camera()
-        self.show_picture(shrink(image, VIEW_WIDTH, VIEW_HEIGHT))
-        self.show_result(self.recognizer.scores(image))
+        points = find_hand(image)
+        picture = shrink(image, VIEW_WIDTH, VIEW_HEIGHT)
+        if points is None:
+            self.show_no_hand()
+        else:
+            self.show_result(self.recognizer.scores(points))
+            draw(picture, points * picture.shape[1] / image.shape[1], 2)
+        self.show_picture(picture)
 
     def close(self):
         self.stop_camera()

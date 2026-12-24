@@ -4,7 +4,9 @@ Static Sign Language Alphabet Recognition System using CNN
 
 Run:  python train.py
 
-Reads the photos in dataset/raw and writes:
+Reads the photos in dataset/raw, finds the hand in each one and draws it as a
+skeleton (see hand.py). The CNN learns from the skeletons, not from the photos,
+so it cannot learn the background. Writes:
     model/sign_cnn.keras       the trained CNN (used by app.py)
     model/labels.json          the letters, in the order the CNN uses
     results/...                numbers and figures for Chapter 4
@@ -30,13 +32,14 @@ import numpy as np
 from sklearn.metrics import (ConfusionMatrixDisplay, accuracy_score,
                              classification_report, confusion_matrix)
 
+from hand import IMAGE_SIZE, hand_image      # the same preparation as in app.py
+
 HERE = Path(__file__).resolve().parent
 RAW_DIR = HERE / "dataset" / "raw"
 MODEL_DIR = HERE / "model"
 RESULTS_DIR = HERE / "results"
 
 LETTERS = list("ABCDEFGHIJKLMNOPQRSTUVWXYZ")
-IMAGE_SIZE = 96          # every photo becomes 96 x 96 pixels
 BATCH_SIZE = 16
 MAX_EPOCHS = 40
 PATIENCE = 10            # stop early after 10 epochs without improvement
@@ -48,7 +51,10 @@ SEED = 42
 # ---------- Step 5: load, clean and split ----------
 
 def load_photos():
-    """Read all photos. Skips broken files and exact copies, and reports them."""
+    """Read all photos and draw the skeletons. Reports broken files and copies.
+
+    A photo without a hand is kept with "image": None, so it can be counted.
+    """
     photos, broken, copies, seen = [], [], [], {}
     for letter in LETTERS:
         for path in sorted((RAW_DIR / letter).glob("*.jpg")):
@@ -66,9 +72,9 @@ def load_photos():
                 copies.append(f"{path.name} is a copy of {seen[code]}")
                 continue
             seen[code] = path.name
-            image = cv2.resize(image, (IMAGE_SIZE, IMAGE_SIZE), interpolation=cv2.INTER_AREA)
             photos.append({
-                "image": cv2.cvtColor(image, cv2.COLOR_BGR2RGB),
+                "image": hand_image(image),
+                "path": path,
                 "label": LETTERS.index(letter),
                 "person": match[1],
                 "number": int(match[2]),
@@ -101,6 +107,47 @@ def split_photos(photos):
         val_people = [f"photos 09-10 of {', '.join(train_people)}"]
         note = "TRIAL RUN: too few people. Do not use these numbers in the thesis"
     return (train, val, test), (train_people, val_people, test_people), note
+
+
+def with_hand(photos):
+    return [p for p in photos if p["image"] is not None]
+
+
+def no_hand_report(photos):
+    """How many photos had no hand, per person and per letter."""
+    lost = [p for p in photos if p["image"] is None]
+    lines = [f"Photos with no hand found: {len(lost)} of {len(photos)}"]
+    for person in sorted({p["person"] for p in photos}):
+        total = sum(p["person"] == person for p in photos)
+        labels = [p["label"] for p in lost if p["person"] == person]
+        letters = ", ".join(f"{l} {labels.count(i)}" for i, l in enumerate(LETTERS)
+                            if i in labels)
+        lines.append(f"  {person}: {len(labels)} of {total}" + (f" ({letters})" if letters else ""))
+    return lines
+
+
+def save_samples(photos):
+    """One training photo of each letter next to its skeleton."""
+    figure, axes = plt.subplots(6, 10, figsize=(15, 10))
+    for axis in axes.flat:
+        axis.axis("off")
+    for i, letter in enumerate(LETTERS):
+        same = [p for p in photos if p["label"] == i]
+        if not same:
+            continue
+        # Prefer a photo with a hand
+        photo = (with_hand(same) or same)[0]
+        left, right = axes.flat[2 * i], axes.flat[2 * i + 1]
+        original = cv2.imdecode(np.fromfile(photo["path"], np.uint8), cv2.IMREAD_COLOR)
+        left.imshow(cv2.cvtColor(original, cv2.COLOR_BGR2RGB))
+        left.set_title(letter)
+        if photo["image"] is None:
+            right.set_title("no hand")
+        else:
+            right.imshow(cv2.cvtColor(photo["image"], cv2.COLOR_BGR2RGB))
+    figure.tight_layout()
+    figure.savefig(RESULTS_DIR / "skeleton_samples.png", dpi=120)
+    plt.close(figure)
 
 
 def to_arrays(photos):
@@ -174,6 +221,7 @@ def save_confusion_matrix(truth, guess):
 
 
 def main():
+    print("Finding the hand in every photo...")
     photos, broken, copies = load_photos()
     if not photos:
         sys.exit(f"No photos found in {RAW_DIR}")
@@ -181,21 +229,29 @@ def main():
     if missing:
         sys.exit(f"No photos for: {' '.join(missing)}")
 
-    (train, val, test), people, note = split_photos(photos)
+    # Split first, then leave out the photos without a hand
+    all_groups, people, note = split_photos(photos)
+    train, val, test = (with_hand(group) for group in all_groups)
     if not train or not val or not test:
         sys.exit("One of the three groups is empty. Check the photos.")
 
     MODEL_DIR.mkdir(exist_ok=True)
     RESULTS_DIR.mkdir(exist_ok=True)
 
-    lines = [note, "", f"Photos used: {len(photos)}",
+    used = len(train) + len(val) + len(test)
+    lines = [note, "", f"Photos used: {used}",
              f"Broken files skipped: {len(broken)}", f"Copies skipped: {len(copies)}"]
     lines += [f"  - {text}" for text in broken + copies]
     for name, group, who in zip(("Training", "Validation", "Test"), (train, val, test), people):
         lines.append(f"{name}: {len(group)} photos "
-                     f"({100 * len(group) / len(photos):.0f}%) - {', '.join(who)}")
+                     f"({100 * len(group) / used:.0f}%) - {', '.join(who)}")
+    lines += [""] + no_hand_report(photos)
+    untrained = [l for i, l in enumerate(LETTERS) if not any(p["label"] == i for p in train)]
+    if untrained:
+        lines.append(f"Letters with no training skeleton: {' '.join(untrained)}")
     print("\n" + "\n".join(lines) + "\n")
     (RESULTS_DIR / "dataset_summary.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    save_samples(all_groups[0])
 
     print("Starting TensorFlow...")
     import tensorflow as tf
@@ -229,12 +285,15 @@ def main():
 
     guess = model.predict(x_test, verbose=0).argmax(axis=1)
     accuracy = accuracy_score(y_test, guess)
+    correct, all_test = (y_test == guess).sum(), len(all_groups[2])
     report = classification_report(y_test, guess, labels=range(len(LETTERS)),
                                    target_names=LETTERS, digits=3, zero_division=0)
     mistakes = save_confusion_matrix(y_test, guess)
 
-    text = [note, "", f"Test accuracy: {accuracy:.1%} ({(y_test == guess).sum()} of {len(y_test)})",
-            f"Epochs trained: {len(history['loss'])}", "", report, "Most common mistakes:"]
+    text = [note, "", f"Test accuracy, photos with a hand: {accuracy:.1%} ({correct} of {len(y_test)})",
+            f"Test accuracy, all photos (no hand = wrong): "
+            f"{correct / all_test:.1%} ({correct} of {all_test})",
+            f"Epochs trained: {len(history['loss'])}", "", "Photos with a hand only:", report, "Most common mistakes:"]
     text += [f"  {actual} read as {wrong}: {count} times" for count, actual, wrong in mistakes[:10]]
     (RESULTS_DIR / "test_results.txt").write_text("\n".join(text) + "\n", encoding="utf-8")
     print("\n" + "\n".join(text))
