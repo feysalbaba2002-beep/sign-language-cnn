@@ -1,0 +1,7 @@
+# Volunteers photos stay private: move them by USB drive
+dataset/
+
+# Each computer makes its own
+.venv/
+__pycache__/
+.DS_Store
