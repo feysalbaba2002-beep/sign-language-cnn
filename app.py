@@ -24,7 +24,7 @@ import numpy as np
 from PIL import Image, ImageTk
 
 from capture import BOX_SHARE          # same green box as when the photos were taken
-from hand import draw, find_hand, skeleton   # same preparation as in train.py
+from hand import CAMERA_TRIES, draw, find_hand, skeleton   # same as in train.py
 
 HERE = Path(__file__).resolve().parent
 MODEL_FILE = HERE / "model" / "sign_cnn.keras"
@@ -166,7 +166,7 @@ class App:
         x, y, side = green_box(frame)
 
         # Search only the box, NOT mirrored, just like the saved photos
-        points = find_hand(frame[y:y + side, x:x + side])
+        points = find_hand(frame[y:y + side, x:x + side], CAMERA_TRIES)
         if points is None:
             self.show_no_hand()
         else:
