@@ -1,0 +1,104 @@
+Leave-one-person-out cross-validation with 5 people
+Each person was tested by a CNN trained only on the other 4.
+Fixed training: 40 epochs, seed 42, no early stopping.
+Note: the hand search settings in hand.py were chosen with photos of P01.
+
+Broken files skipped: 0
+Copies skipped: 0
+Photos with no hand found: 68 of 1300
+  P01: 9 of 260 (D 9)
+  P02: 26 of 260 (C 3, D 1, J 4, N 7, O 4, P 2, Q 1, T 3, V 1)
+  P03: 0 of 260
+  P04: 0 of 260
+  P05: 33 of 260 (E 9, G 8, J 6, M 3, Q 2, S 5)
+
+Person   All photos (no hand = wrong)   Only photos with a hand
+P01       60.0%  (156 of 260)            62.2%  (156 of 251)
+P02       47.7%  (124 of 260)            53.0%  (124 of 234)
+P03       94.2%  (245 of 260)            94.2%  (245 of 260)
+P04       81.2%  (211 of 260)            81.2%  (211 of 260)
+P05       60.0%  (156 of 260)            68.7%  (156 of 227)
+Average   68.6%                          71.8%
+Std dev   18.7%                          16.2%
+
+Per letter, all photos (no hand = wrong):
+Letter  Precision  Recall  F1-score  Photos
+A           0.745   0.760     0.752      50
+B           0.904   0.940     0.922      50
+C           0.682   0.600     0.638      50
+D           0.833   0.600     0.698      50
+E           0.667   0.320     0.432      50
+F           0.977   0.860     0.915      50
+G           0.618   0.680     0.648      50
+H           0.800   0.800     0.800      50
+I           0.956   0.860     0.905      50
+J           0.944   0.680     0.791      50
+K           0.836   0.920     0.876      50
+L           1.000   1.000     1.000      50
+M           0.247   0.360     0.293      50
+N           0.381   0.160     0.225      50
+O           0.674   0.580     0.624      50
+P           0.526   0.600     0.561      50
+Q           0.750   0.780     0.765      50
+R           0.848   0.560     0.675      50
+S           0.400   0.400     0.400      50
+T           0.382   0.420     0.400      50
+U           0.833   0.900     0.865      50
+V           0.968   0.600     0.741      50
+W           0.676   1.000     0.806      50
+X           0.879   0.580     0.699      50
+Y           0.825   0.940     0.879      50
+Z           0.825   0.940     0.879      50
+Average     0.738   0.686     0.700    1300
+
+Per letter, only photos with a hand:
+Letter  Precision  Recall  F1-score  Photos
+A           0.745   0.760     0.752      50
+B           0.904   0.940     0.922      50
+C           0.682   0.638     0.659      47
+D           0.833   0.750     0.789      40
+E           0.667   0.390     0.492      41
+F           0.977   0.860     0.915      50
+G           0.618   0.810     0.701      42
+H           0.800   0.800     0.800      50
+I           0.956   0.860     0.905      50
+J           0.944   0.850     0.895      40
+K           0.836   0.920     0.876      50
+L           1.000   1.000     1.000      50
+M           0.247   0.383     0.300      47
+N           0.381   0.186     0.250      43
+O           0.674   0.630     0.652      46
+P           0.526   0.625     0.571      48
+Q           0.750   0.830     0.788      47
+R           0.848   0.560     0.675      50
+S           0.400   0.444     0.421      45
+T           0.382   0.447     0.412      47
+U           0.833   0.900     0.865      50
+V           0.968   0.612     0.750      49
+W           0.676   1.000     0.806      50
+X           0.879   0.580     0.699      50
+Y           0.825   0.940     0.879      50
+Z           0.825   0.940     0.879      50
+Average     0.738   0.718     0.717    1232
+
+Most common mistakes:
+  S read as M: 17 times
+  M read as T: 16 times
+  V read as W: 13 times
+  N read as M: 11 times
+  T read as M: 11 times
+  H read as P: 10 times
+  M read as S: 10 times
+  C read as O: 9 times
+  N read as S: 9 times
+  R read as K: 9 times
+  X read as Z: 9 times
+  E read as S: 8 times
+  X read as G: 8 times
+  P read as H: 8 times
+  T read as N: 7 times
+
+Final model (model/sign_cnn.keras, used by app.py):
+Trained on all 5 people, so no person is left to test it.
+Its accuracy on a new person is ESTIMATED by the cross-validation above:
+68.6% +/- 18.7% on all photos (average +/- standard deviation).
