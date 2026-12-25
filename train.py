@@ -157,7 +157,7 @@ def to_arrays(photos):
 
 # ---------- Step 6: the CNN ----------
 
-def build_model(keras):
+def build_model(keras, channels=3):
     layers = keras.layers
     # Augmentation works only during training. No flip: it can change a sign.
     augmentation = keras.Sequential([
@@ -169,7 +169,7 @@ def build_model(keras):
     ], name="augmentation")
 
     model = keras.Sequential(name="sign_cnn")
-    model.add(keras.Input((IMAGE_SIZE, IMAGE_SIZE, 3)))
+    model.add(keras.Input((IMAGE_SIZE, IMAGE_SIZE, channels)))
     model.add(augmentation)
     model.add(layers.Rescaling(1 / 255, name="normalization"))
     for block, filters in enumerate((32, 64, 128, 128), start=1):

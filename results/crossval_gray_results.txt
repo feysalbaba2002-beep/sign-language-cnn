@@ -1,0 +1,148 @@
+COMPARISON: skeleton only (crossval.py) and skeleton + grayscale hand
+Same CNN blocks, same people, seed 42, 40 epochs. Only the input differs.
+
+          All photos (no hand = wrong)    Only photos with a hand
+Person    Skeleton   +Gray   Change       Skeleton   +Gray   Change
+P01          60.0%   76.9%    +16.9          62.2%   79.7%    +17.5
+P02          47.7%   46.9%     -0.8          53.0%   52.1%     -0.9
+P03          94.2%   80.8%    -13.5          94.2%   80.8%    -13.5
+P04          81.2%   39.6%    -41.5          81.2%   39.6%    -41.5
+P05          60.0%   53.5%     -6.5          68.7%   61.2%     -7.5
+Average      68.6%   59.5%     -9.1          71.8%   62.7%     -9.2
+Std dev      18.7%   18.3%     -0.4          16.2%   17.8%     +1.6
+Better on all photos for 1 of 5 people
+
+Per letter, all photos (no hand = wrong). * = fist letters:
+          Recall                         F1-score
+Letter    Skeleton   +Gray   Change       Skeleton   +Gray   Change
+A            0.760   0.740   -0.020          0.752   0.698   -0.054
+B            0.940   0.760   -0.180          0.922   0.854   -0.068
+C            0.600   0.440   -0.160          0.638   0.557   -0.081
+D            0.600   0.280   -0.320          0.698   0.354   -0.344
+E *          0.320   0.380   +0.060          0.432   0.442   +0.010
+F            0.860   0.680   -0.180          0.915   0.747   -0.168
+G            0.680   0.700   +0.020          0.648   0.737   +0.089
+H            0.800   1.000   +0.200          0.800   0.926   +0.126
+I            0.860   0.980   +0.120          0.905   0.961   +0.056
+J            0.680   0.400   -0.280          0.791   0.563   -0.228
+K            0.920   0.500   -0.420          0.876   0.476   -0.400
+L            1.000   0.800   -0.200          1.000   0.755   -0.245
+M *          0.360   0.360   +0.000          0.293   0.404   +0.111
+N *          0.160   0.200   +0.040          0.225   0.136   -0.089
+O            0.580   0.580   +0.000          0.624   0.624   -0.000
+P            0.600   0.620   +0.020          0.561   0.559   -0.002
+Q            0.780   0.700   -0.080          0.765   0.714   -0.051
+R            0.560   0.620   +0.060          0.675   0.585   -0.090
+S *          0.400   0.120   -0.280          0.400   0.140   -0.260
+T *          0.420   0.620   +0.200          0.400   0.512   +0.112
+U            0.900   0.380   -0.520          0.865   0.543   -0.322
+V            0.600   0.720   +0.120          0.741   0.783   +0.042
+W            1.000   0.960   -0.040          0.806   0.960   +0.154
+X            0.580   0.660   +0.080          0.699   0.559   -0.140
+Y            0.940   0.700   -0.240          0.879   0.761   -0.118
+Z            0.940   0.580   -0.360          0.879   0.630   -0.249
+Average      0.686   0.595   -0.091          0.700   0.615   -0.085
+Fists *      0.332   0.336   +0.004          0.350   0.327   -0.023
+
+
+DETAILS of skeleton + grayscale hand
+
+Broken files skipped: 0
+Copies skipped: 0
+Photos with no hand found: 68 of 1300
+  P01: 9 of 260 (D 9)
+  P02: 26 of 260 (C 3, D 1, J 4, N 7, O 4, P 2, Q 1, T 3, V 1)
+  P03: 0 of 260
+  P04: 0 of 260
+  P05: 33 of 260 (E 9, G 8, J 6, M 3, Q 2, S 5)
+
+Person   All photos (no hand = wrong)   Only photos with a hand
+P01       76.9%  (200 of 260)            79.7%  (200 of 251)
+P02       46.9%  (122 of 260)            52.1%  (122 of 234)
+P03       80.8%  (210 of 260)            80.8%  (210 of 260)
+P04       39.6%  (103 of 260)            39.6%  (103 of 260)
+P05       53.5%  (139 of 260)            61.2%  (139 of 227)
+Average   59.5%                          62.7%
+Std dev   18.3%                          17.8%
+
+Per letter, all photos (no hand = wrong):
+Letter  Precision  Recall  F1-score  Photos
+A           0.661   0.740     0.698      50
+B           0.974   0.760     0.854      50
+C           0.759   0.440     0.557      50
+D           0.483   0.280     0.354      50
+E           0.528   0.380     0.442      50
+F           0.829   0.680     0.747      50
+G           0.778   0.700     0.737      50
+H           0.862   1.000     0.926      50
+I           0.942   0.980     0.961      50
+J           0.952   0.400     0.563      50
+K           0.455   0.500     0.476      50
+L           0.714   0.800     0.755      50
+M           0.462   0.360     0.404      50
+N           0.103   0.200     0.136      50
+O           0.674   0.580     0.624      50
+P           0.508   0.620     0.559      50
+Q           0.729   0.700     0.714      50
+R           0.554   0.620     0.585      50
+S           0.167   0.120     0.140      50
+T           0.437   0.620     0.512      50
+U           0.950   0.380     0.543      50
+V           0.857   0.720     0.783      50
+W           0.960   0.960     0.960      50
+X           0.485   0.660     0.559      50
+Y           0.833   0.700     0.761      50
+Z           0.690   0.580     0.630      50
+Average     0.667   0.595     0.615    1300
+
+Per letter, only photos with a hand:
+Letter  Precision  Recall  F1-score  Photos
+A           0.661   0.740     0.698      50
+B           0.974   0.760     0.854      50
+C           0.759   0.468     0.579      47
+D           0.483   0.350     0.406      40
+E           0.528   0.463     0.494      41
+F           0.829   0.680     0.747      50
+G           0.778   0.833     0.805      42
+H           0.862   1.000     0.926      50
+I           0.942   0.980     0.961      50
+J           0.952   0.500     0.656      40
+K           0.455   0.500     0.476      50
+L           0.714   0.800     0.755      50
+M           0.462   0.383     0.419      47
+N           0.103   0.233     0.143      43
+O           0.674   0.630     0.652      46
+P           0.508   0.646     0.569      48
+Q           0.729   0.745     0.737      47
+R           0.554   0.620     0.585      50
+S           0.167   0.133     0.148      45
+T           0.437   0.660     0.525      47
+U           0.950   0.380     0.543      50
+V           0.857   0.735     0.791      49
+W           0.960   0.960     0.960      50
+X           0.485   0.660     0.559      50
+Y           0.833   0.700     0.761      50
+Z           0.690   0.580     0.630      50
+Average     0.667   0.621     0.630    1232
+
+Most common mistakes:
+  N read as T: 20 times
+  U read as R: 20 times
+  S read as M: 15 times
+  Y read as A: 15 times
+  F read as N: 13 times
+  T read as N: 13 times
+  X read as Z: 11 times
+  S read as N: 11 times
+  E read as S: 10 times
+  K read as X: 10 times
+  Z read as L: 10 times
+  B read as K: 10 times
+  D read as N: 10 times
+  J read as N: 10 times
+  L read as T: 10 times
+
+Final model (model/sign_cnn_gray.keras):
+Trained on all 5 people, so no person is left to test it.
+Its accuracy on a new person is ESTIMATED by the cross-validation above:
+59.5% +/- 18.3% on all photos.

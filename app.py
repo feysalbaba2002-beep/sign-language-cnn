@@ -25,8 +25,12 @@ from PIL import Image, ImageTk
 
 from capture import BOX_SHARE          # same green box as when the photos were taken
 from hand import CAMERA_TRIES, draw, find_hand, skeleton   # same as in train.py
+from hand_gray import skeleton_and_gray
 
 HERE = Path(__file__).resolve().parent
+# To switch version, change only this name:
+#   sign_cnn.keras        skeleton only
+#   sign_cnn_gray.keras   skeleton + grayscale hand (from crossval_gray.py)
 MODEL_FILE = HERE / "model" / "sign_cnn.keras"
 LABELS_FILE = HERE / "model" / "labels.json"
 
@@ -42,13 +46,16 @@ class Recognizer:
         from tensorflow import keras
         self.model = keras.models.load_model(MODEL_FILE)
         self.labels = json.loads(LABELS_FILE.read_text())
-        size = self.model.input_shape[1]                      # 96
-        find_hand(np.zeros((size, size, 3), np.uint8))        # warm up both models
-        self.scores(np.array([[0, 0], [1, 1]] + [[0, 1]] * 19))
+        _, size, _, channels = self.model.input_shape         # 96, and 3 or 4 channels
+        self.use_gray = channels == 4
+        empty = np.zeros((size, size, 3), np.uint8)           # warm up both models
+        find_hand(empty)
+        self.scores(empty, np.array([[0, 0], [1, 1]] + [[0, 1]] * 19))
 
-    def scores(self, points):
-        """One score per letter for the 21 points of a hand."""
-        image = skeleton(points).astype("float32")
+    def scores(self, photo, points):
+        """One score per letter for the hand with these 21 points in the photo."""
+        image = skeleton_and_gray(photo, points) if self.use_gray else skeleton(points)
+        image = image.astype("float32")
         # No division by 255 here: the model does it in its first layer
         return np.asarray(self.model(image[None], training=False))[0]
 
@@ -166,11 +173,12 @@ class App:
         x, y, side = green_box(frame)
 
         # Search only the box, NOT mirrored, just like the saved photos
-        points = find_hand(frame[y:y + side, x:x + side], CAMERA_TRIES)
+        box = frame[y:y + side, x:x + side]
+        points = find_hand(box, CAMERA_TRIES)
         if points is None:
             self.show_no_hand()
         else:
-            self.recent.append(self.recognizer.scores(points))
+            self.recent.append(self.recognizer.scores(box, points))
             self.show_result(np.mean(self.recent, axis=0))
             draw(frame, points + (x, y), 2)
 
@@ -211,7 +219,7 @@ class App:
         if points is None:
             self.show_no_hand()
         else:
-            self.show_result(self.recognizer.scores(points))
+            self.show_result(self.recognizer.scores(image, points))
             draw(picture, points * picture.shape[1] / image.shape[1], 2)
         self.show_picture(picture)
 

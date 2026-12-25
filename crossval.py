@@ -66,7 +66,7 @@ def train_model(photos):
     data = (tf.data.Dataset.from_tensor_slices((x, y))
             .shuffle(len(x), seed=SEED).repeat(max(1, PHOTOS_PER_EPOCH // len(x)))
             .batch(BATCH_SIZE).prefetch(2))
-    model = build_model(keras)
+    model = build_model(keras, x.shape[-1])
     # As in train.py, but it follows the TRAINING loss: the test person is never used
     slower = keras.callbacks.ReduceLROnPlateau("loss", factor=0.5, patience=4, min_lr=1e-5)
     model.fit(data, epochs=EPOCHS, verbose=2, callbacks=[slower])
@@ -81,6 +81,19 @@ def predict(model, photos):
         images, _ = to_arrays(with_hand(photos))
         guess[found] = model.predict(images, verbose=0).argmax(axis=1)
     return guess
+
+
+def cross_validate(photos, people):
+    """Every person is the test person once. Returns person, truth and guess per photo."""
+    persons, truth, guess = [], [], []
+    for person in people:
+        print(f"\n===== Test person {person}: training on the others =====", flush=True)
+        test = [p for p in photos if p["person"] == person]
+        model = train_model([p for p in photos if p["person"] != person])
+        persons += [person] * len(test)
+        truth += [p["label"] for p in test]
+        guess += predict(model, test).tolist()
+    return np.array(persons), np.array(truth), np.array(guess)
 
 
 # ---------- Results ----------
@@ -114,7 +127,7 @@ def letter_table(truth, guess):
     return lines
 
 
-def save_confusion_matrix(truth, guess):
+def save_confusion_matrix(truth, guess, name="crossval_confusion_matrix.png"):
     """All test people together. The last column counts photos without a hand."""
     names = LETTERS + ["no hand"]
     columns = np.where(guess == NO_HAND, len(LETTERS), guess)
@@ -130,7 +143,7 @@ def save_confusion_matrix(truth, guess):
     axis.set_yticks(range(len(LETTERS)), LETTERS)
     axis.set(xlabel="Predicted letter", ylabel="Actual letter")
     figure.tight_layout()
-    figure.savefig(RESULTS_DIR / "crossval_confusion_matrix.png", dpi=200)
+    figure.savefig(RESULTS_DIR / name, dpi=200)
     plt.close(figure)
 
 
@@ -146,17 +159,7 @@ def main():
         sys.exit("Photos of at least 3 people are needed.")
     print("\n".join(no_hand_report(photos)))
 
-    # Every person is the test person once
-    persons, truth, guess = [], [], []
-    for person in people:
-        print(f"\n===== Test person {person}: training on the others =====", flush=True)
-        test = [p for p in photos if p["person"] == person]
-        model = train_model([p for p in photos if p["person"] != person])
-        persons += [person] * len(test)
-        truth += [p["label"] for p in test]
-        guess += predict(model, test).tolist()
-    persons, truth, guess = np.array(persons), np.array(truth), np.array(guess)
-
+    persons, truth, guess = cross_validate(photos, people)
     table, average, deviation = person_table(people, persons, truth, guess)
     found = guess != NO_HAND
     mistakes = Counter((LETTERS[t], LETTERS[g]) for t, g in zip(truth[found], guess[found])

@@ -4,6 +4,7 @@ dataset/
 results/skeleton_samples.png
 
 # Each computer makes its own
+cache/
 .venv/
 __pycache__/
 .DS_Store
