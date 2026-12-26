@@ -1,0 +1,108 @@
+Leave-one-person-out cross-validation with 7 people
+Each person was tested by a CNN trained only on the other 6.
+Fixed training: 40 epochs, seed 42, no early stopping.
+Note: the hand search settings in hand.py were chosen with photos of P01.
+
+Broken files skipped: 0
+Copies skipped: 0
+Photos with no hand found: 68 of 1820
+  P01: 9 of 260 (D 9)
+  P02: 26 of 260 (C 3, D 1, J 4, N 7, O 4, P 2, Q 1, T 3, V 1)
+  P03: 0 of 260
+  P04: 0 of 260
+  P05: 33 of 260 (E 9, G 8, J 6, M 3, Q 2, S 5)
+  P06: 0 of 260
+  P07: 0 of 260
+
+Person   All photos (no hand = wrong)   Only photos with a hand
+P01       65.4%  (170 of 260)            67.7%  (170 of 251)
+P02       61.5%  (160 of 260)            68.4%  (160 of 234)
+P03       78.1%  (203 of 260)            78.1%  (203 of 260)
+P04       87.7%  (228 of 260)            87.7%  (228 of 260)
+P05       64.6%  (168 of 260)            74.0%  (168 of 227)
+P06       80.8%  (210 of 260)            80.8%  (210 of 260)
+P07       74.2%  (193 of 260)            74.2%  (193 of 260)
+Average   73.2%                          75.8%
+Std dev    9.7%                           7.0%
+
+Per letter, all photos (no hand = wrong):
+Letter  Precision  Recall  F1-score  Photos
+A           0.738   0.843     0.787      70
+B           0.972   1.000     0.986      70
+C           0.783   0.771     0.777      70
+D           0.305   0.257     0.279      70
+E           0.833   0.500     0.625      70
+F           0.910   0.871     0.891      70
+G           0.769   0.571     0.656      70
+H           0.779   0.857     0.816      70
+I           0.932   0.986     0.958      70
+J           0.746   0.629     0.682      70
+K           0.875   0.900     0.887      70
+L           0.958   0.986     0.972      70
+M           0.393   0.314     0.349      70
+N           0.705   0.443     0.544      70
+O           0.803   0.757     0.779      70
+P           0.514   0.543     0.528      70
+Q           0.818   0.900     0.857      70
+R           0.902   0.657     0.760      70
+S           0.330   0.486     0.393      70
+T           0.694   0.614     0.652      70
+U           0.851   0.900     0.875      70
+V           0.831   0.700     0.760      70
+W           0.958   0.986     0.972      70
+X           0.906   0.829     0.866      70
+Y           0.986   0.971     0.978      70
+Z           0.616   0.757     0.679      70
+Average     0.766   0.732     0.743    1820
+
+Per letter, only photos with a hand:
+Letter  Precision  Recall  F1-score  Photos
+A           0.738   0.843     0.787      70
+B           0.972   1.000     0.986      70
+C           0.783   0.806     0.794      67
+D           0.305   0.300     0.303      60
+E           0.833   0.574     0.680      61
+F           0.910   0.871     0.891      70
+G           0.769   0.645     0.702      62
+H           0.779   0.857     0.816      70
+I           0.932   0.986     0.958      70
+J           0.746   0.733     0.739      60
+K           0.875   0.900     0.887      70
+L           0.958   0.986     0.972      70
+M           0.393   0.328     0.358      67
+N           0.705   0.492     0.579      63
+O           0.803   0.803     0.803      66
+P           0.514   0.559     0.535      68
+Q           0.818   0.940     0.875      67
+R           0.902   0.657     0.760      70
+S           0.330   0.523     0.405      65
+T           0.694   0.642     0.667      67
+U           0.851   0.900     0.875      70
+V           0.831   0.710     0.766      69
+W           0.958   0.986     0.972      70
+X           0.906   0.829     0.866      70
+Y           0.986   0.971     0.978      70
+Z           0.616   0.757     0.679      70
+Average     0.766   0.754     0.755    1752
+
+Most common mistakes:
+  D read as Z: 32 times
+  M read as S: 25 times
+  E read as S: 21 times
+  G read as P: 19 times
+  Z read as D: 16 times
+  N read as T: 15 times
+  P read as H: 14 times
+  T read as A: 13 times
+  S read as J: 11 times
+  S read as M: 11 times
+  C read as O: 10 times
+  H read as P: 10 times
+  R read as D: 10 times
+  J read as M: 10 times
+  O read as C: 10 times
+
+Final model (model/sign_cnn.keras, used by app.py):
+Trained on all 7 people, so no person is left to test it.
+Its accuracy on a new person is ESTIMATED by the cross-validation above:
+73.2% +/- 9.7% on all photos (average +/- standard deviation).
