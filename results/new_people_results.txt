@@ -1,0 +1,108 @@
+Test on new people: P06, P07
+The CNN was trained only on P01, P02, P03, P04, P05. No training in this test.
+
+Broken files skipped (all people): 0
+Copies skipped (all people): 0
+Photos with no hand found: 0 of 520
+  P06: 0 of 260
+  P07: 0 of 260
+
+Person   All photos (no hand = wrong)   Only photos with a hand
+P06       80.0%  (208 of 260)            80.0%  (208 of 260)
+P07       69.2%  (180 of 260)            69.2%  (180 of 260)
+Average   74.6%                          74.6%
+
+Per letter, all photos (no hand = wrong):
+Letter  Precision  Recall  F1-score  Photos
+A           1.000   0.650     0.788      20
+B           1.000   1.000     1.000      20
+C           0.588   0.500     0.541      20
+D           0.441   0.750     0.556      20
+E           0.550   0.550     0.550      20
+F           1.000   1.000     1.000      20
+G           0.952   1.000     0.976      20
+H           0.667   1.000     0.800      20
+I           1.000   1.000     1.000      20
+J           1.000   0.500     0.667      20
+K           1.000   0.500     0.667      20
+L           1.000   1.000     1.000      20
+M           0.333   0.050     0.087      20
+N           0.167   0.200     0.182      20
+O           1.000   0.600     0.750      20
+P           0.833   0.500     0.625      20
+Q           1.000   0.900     0.947      20
+R           1.000   0.900     0.947      20
+S           0.625   0.500     0.556      20
+T           0.357   1.000     0.526      20
+U           0.909   1.000     0.952      20
+V           0.667   1.000     0.800      20
+W           1.000   1.000     1.000      20
+X           0.870   1.000     0.930      20
+Y           1.000   1.000     1.000      20
+Z           0.545   0.300     0.387      20
+Average     0.789   0.746     0.740     520
+
+Per letter, only photos with a hand:
+Letter  Precision  Recall  F1-score  Photos
+A           1.000   0.650     0.788      20
+B           1.000   1.000     1.000      20
+C           0.588   0.500     0.541      20
+D           0.441   0.750     0.556      20
+E           0.550   0.550     0.550      20
+F           1.000   1.000     1.000      20
+G           0.952   1.000     0.976      20
+H           0.667   1.000     0.800      20
+I           1.000   1.000     1.000      20
+J           1.000   0.500     0.667      20
+K           1.000   0.500     0.667      20
+L           1.000   1.000     1.000      20
+M           0.333   0.050     0.087      20
+N           0.167   0.200     0.182      20
+O           1.000   0.600     0.750      20
+P           0.833   0.500     0.625      20
+Q           1.000   0.900     0.947      20
+R           1.000   0.900     0.947      20
+S           0.625   0.500     0.556      20
+T           0.357   1.000     0.526      20
+U           0.909   1.000     0.952      20
+V           0.667   1.000     0.800      20
+W           1.000   1.000     1.000      20
+X           0.870   1.000     0.930      20
+Y           1.000   1.000     1.000      20
+Z           0.545   0.300     0.387      20
+Average     0.789   0.746     0.740     520
+
+Fist letters, all photos (no hand = wrong):
+Letter   Recall  F1-score  Photos
+E         0.550     0.550      20
+M         0.050     0.087      20
+N         0.200     0.182      20
+S         0.500     0.556      20
+T         1.000     0.526      20
+Average   0.460     0.380     100
+
+Fist letters, only photos with a hand:
+Letter   Recall  F1-score  Photos
+E         0.550     0.550      20
+M         0.050     0.087      20
+N         0.200     0.182      20
+S         0.500     0.556      20
+T         1.000     0.526      20
+Average   0.460     0.380     100
+
+Most common mistakes:
+  N read as T: 14 times
+  C read as T: 10 times
+  K read as V: 10 times
+  M read as N: 10 times
+  P read as H: 10 times
+  Z read as D: 10 times
+  E read as D: 9 times
+  J read as N: 9 times
+  S read as E: 9 times
+  A read as T: 7 times
+  O read as C: 7 times
+  D read as Z: 5 times
+  M read as T: 5 times
+  M read as S: 4 times
+  N read as M: 2 times

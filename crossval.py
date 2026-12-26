@@ -7,10 +7,15 @@ Run:  python crossval.py
 Trains on all people except one and tests on that person, once for every
 person. Each time a new CNN is trained, with the settings of train.py.
 After that, one final CNN is trained on all people for app.py. Writes:
-    dataset/skeletons/                     skeletons, so each photo is processed once
-    results/crossval_results.txt           all the numbers for Chapter 4
-    results/crossval_confusion_matrix.png  all test people together
-    model/sign_cnn.keras, labels.json      the final CNN (replaces the old one)
+    cache/skeletons/                                skeletons, so each photo is processed once
+    results/crossval_7people_results.txt            all the numbers for Chapter 4
+    results/crossval_7people_confusion_matrix.png   all test people together
+    model/sign_cnn.keras, labels.json               the final CNN (replaces the old one)
+    model/trained_on.json                           the people this CNN was trained on
+
+The number in the names is the number of people in dataset/raw. The results of
+the first 5 people (crossval_results.txt, crossval_confusion_matrix.png) are kept.
+Run test_new_people.py BEFORE this file: afterwards the CNN knows all the people.
 """
 
 import hashlib
@@ -28,7 +33,9 @@ from train import (BATCH_SIZE, HERE, LETTERS, MODEL_DIR, PHOTOS_PER_EPOCH,
                    RESULTS_DIR, SEED, build_model, no_hand_report, plt,
                    to_arrays, with_hand)
 
-CACHE_DIR = HERE / "dataset" / "skeletons"
+CACHE_DIR = HERE / "cache" / "skeletons"
+OLD_CACHE_DIR = HERE / "dataset" / "skeletons"      # skeletons of P01 to P05: only read
+TRAINED_ON = MODEL_DIR / "trained_on.json"
 EPOCHS = 40        # fixed before any test: the maximum in train.py. No early stopping
 NO_HAND = -1       # the "guess" for a photo without a hand: always wrong
 
@@ -41,11 +48,13 @@ HAND_CODE = (HERE / "hand.py").read_bytes()
 
 def cached_hand_image(image):
     """Same as hand_image, but each photo is processed only once."""
-    path = CACHE_DIR / (hashlib.md5(HAND_CODE + image.tobytes()).hexdigest() + ".png")
-    if path.exists() and path.stat().st_size:
-        saved = cv2.imdecode(np.fromfile(path, np.uint8), cv2.IMREAD_COLOR)
-        if saved is not None:
-            return saved if saved.any() else None
+    name = hashlib.md5(HAND_CODE + image.tobytes()).hexdigest() + ".png"
+    path = CACHE_DIR / name
+    for file in (path, OLD_CACHE_DIR / name):
+        if file.exists() and file.stat().st_size:
+            saved = cv2.imdecode(np.fromfile(file, np.uint8), cv2.IMREAD_COLOR)
+            if saved is not None:
+                return saved if saved.any() else None
     result = hand.hand_image(image)
     # A black picture means: no hand found
     picture = np.zeros((hand.IMAGE_SIZE, hand.IMAGE_SIZE, 3), np.uint8) if result is None else result
@@ -94,6 +103,18 @@ def cross_validate(photos, people):
         truth += [p["label"] for p in test]
         guess += predict(model, test).tolist()
     return np.array(persons), np.array(truth), np.array(guess)
+
+
+# ---------- Who trained the saved CNN ----------
+
+def file_code(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def save_trained_on(model_file, people):
+    """The .keras file does not say who trained it, so write it next to it."""
+    TRAINED_ON.write_text(json.dumps(
+        {"people": list(people), "model_sha256": file_code(model_file)}, indent=2) + "\n")
 
 
 # ---------- Results ----------
@@ -157,6 +178,7 @@ def main():
     people = sorted({p["person"] for p in photos})
     if len(people) < 3:
         sys.exit("Photos of at least 3 people are needed.")
+    name = f"crossval_{len(people)}people"      # the 5-person files have no number: kept
     print("\n".join(no_hand_report(photos)))
 
     persons, truth, guess = cross_validate(photos, people)
@@ -180,12 +202,13 @@ def main():
              "Its accuracy on a new person is ESTIMATED by the cross-validation above:",
              f"{average[0]:.1%} +/- {deviation[0]:.1%} on all photos (average +/- standard deviation)."]
     # Save before the last training, so the results are safe if it is stopped
-    (RESULTS_DIR / "crossval_results.txt").write_text("\n".join(text) + "\n", encoding="utf-8")
-    save_confusion_matrix(truth, guess)
+    (RESULTS_DIR / f"{name}_results.txt").write_text("\n".join(text) + "\n", encoding="utf-8")
+    save_confusion_matrix(truth, guess, f"{name}_confusion_matrix.png")
 
     print("\n===== Final model: training on all people =====", flush=True)
     model = train_model(photos)
     model.save(MODEL_DIR / "sign_cnn.keras")
+    save_trained_on(MODEL_DIR / "sign_cnn.keras", people)
     (MODEL_DIR / "labels.json").write_text(json.dumps(LETTERS))
     print("\n" + "\n".join(text))
     print(f"\nFinal model saved in {MODEL_DIR}\nResults saved in {RESULTS_DIR}")
