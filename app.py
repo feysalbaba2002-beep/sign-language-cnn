@@ -29,9 +29,9 @@ from hand_gray import skeleton_and_gray
 
 HERE = Path(__file__).resolve().parent
 # To switch version, change only this name:
-#   sign_cnn.keras        skeleton only
+#   sign_cnn_long.keras        skeleton only
 #   sign_cnn_gray.keras   skeleton + grayscale hand (from crossval_gray.py)
-MODEL_FILE = HERE / "model" / "sign_cnn.keras"
+MODEL_FILE = HERE / "model" / "sign_cnn_long.keras"
 LABELS_FILE = HERE / "model" / "labels.json"
 
 MIN_CONFIDENCE = 0.60    # below this the app says "Not sure"

@@ -1,0 +1,159 @@
+COMPARISON: 40 epochs (crossval.py) and long training (crossval_long.py)
+Same CNN layers, input, people and seed. Only the training differs.
+
+          All photos (no hand = wrong)    Only photos with a hand
+Person   40 epochs    Long   Change      40 epochs    Long   Change
+P01          65.4%   80.0%    +14.6          67.7%   82.9%    +15.1
+P02          61.5%   65.4%     +3.8          68.4%   72.6%     +4.3
+P03          78.1%   96.9%    +18.8          78.1%   96.9%    +18.8
+P04          87.7%   94.6%     +6.9          87.7%   94.6%     +6.9
+P05          64.6%   63.5%     -1.2          74.0%   72.7%     -1.3
+P06          80.8%   89.6%     +8.8          80.8%   89.6%     +8.8
+P07          74.2%   87.7%    +13.5          74.2%   87.7%    +13.5
+Average      73.2%   82.5%     +9.3          75.8%   85.3%     +9.5
+Std dev       9.7%   13.5%     +3.8           7.0%    9.8%     +2.7
+Better on all photos for 6 of 7 people
+
+Per letter, all photos (no hand = wrong). * = fist letters:
+          Recall                         F1-score
+Letter   40 epochs    Long   Change      40 epochs    Long   Change
+A            0.843   0.743   -0.100          0.787   0.754   -0.033
+B            1.000   1.000   +0.000          0.986   0.993   +0.007
+C            0.771   0.757   -0.014          0.777   0.774   -0.003
+D            0.257   0.529   +0.272          0.279   0.602   +0.323
+E *          0.500   0.714   +0.214          0.625   0.806   +0.181
+F            0.871   0.986   +0.115          0.891   0.986   +0.095
+G            0.571   0.843   +0.272          0.656   0.849   +0.193
+H            0.857   0.929   +0.072          0.816   0.890   +0.074
+I            0.986   0.986   -0.000          0.958   0.979   +0.021
+J            0.629   0.714   +0.085          0.682   0.813   +0.131
+K            0.900   0.857   -0.043          0.887   0.896   +0.009
+L            0.986   0.986   -0.000          0.972   0.986   +0.014
+M *          0.314   0.657   +0.343          0.349   0.687   +0.338
+N *          0.443   0.400   -0.043          0.544   0.538   -0.006
+O            0.757   0.743   -0.014          0.779   0.770   -0.009
+P            0.543   0.729   +0.186          0.528   0.791   +0.263
+Q            0.900   0.943   +0.043          0.857   0.868   +0.011
+R            0.657   0.900   +0.243          0.760   0.933   +0.173
+S *          0.486   0.786   +0.300          0.393   0.705   +0.312
+T *          0.614   0.857   +0.243          0.652   0.805   +0.153
+U            0.900   1.000   +0.100          0.875   0.927   +0.052
+V            0.700   0.829   +0.129          0.760   0.866   +0.106
+W            0.986   0.986   -0.000          0.972   0.952   -0.020
+X            0.829   0.843   +0.014          0.866   0.901   +0.035
+Y            0.971   0.957   -0.014          0.978   0.918   -0.060
+Z            0.757   0.786   +0.029          0.679   0.759   +0.080
+Average      0.732   0.825   +0.093          0.743   0.836   +0.094
+Fists *      0.471   0.683   +0.211          0.513   0.708   +0.196
+
+
+DETAILS of the long training
+
+100 epochs, seed 42, no early stopping, settings fixed before any result.
+Learning rate: cosine decay from 0.001 to 0.
+Augmentation: rotation 4% of a full turn, shift 5%, zoom 5%. No brightness or contrast.
+Training accuracy at the last epoch, per test person: P01 99.1%, P02 99.7%, P03 98.5%, P04 99.1%, P05 99.7%, P06 98.9%, P07 98.1%
+
+Broken files skipped: 0
+Copies skipped: 0
+Photos with no hand found: 68 of 1820
+  P01: 9 of 260 (D 9)
+  P02: 26 of 260 (C 3, D 1, J 4, N 7, O 4, P 2, Q 1, T 3, V 1)
+  P03: 0 of 260
+  P04: 0 of 260
+  P05: 33 of 260 (E 9, G 8, J 6, M 3, Q 2, S 5)
+  P06: 0 of 260
+  P07: 0 of 260
+
+Person   All photos (no hand = wrong)   Only photos with a hand
+P01       80.0%  (208 of 260)            82.9%  (208 of 251)
+P02       65.4%  (170 of 260)            72.6%  (170 of 234)
+P03       96.9%  (252 of 260)            96.9%  (252 of 260)
+P04       94.6%  (246 of 260)            94.6%  (246 of 260)
+P05       63.5%  (165 of 260)            72.7%  (165 of 227)
+P06       89.6%  (233 of 260)            89.6%  (233 of 260)
+P07       87.7%  (228 of 260)            87.7%  (228 of 260)
+Average   82.5%                          85.3%
+Std dev   13.5%                           9.8%
+
+Per letter, all photos (no hand = wrong):
+Letter  Precision  Recall  F1-score  Photos
+A           0.765   0.743     0.754      70
+B           0.986   1.000     0.993      70
+C           0.791   0.757     0.774      70
+D           0.698   0.529     0.602      70
+E           0.926   0.714     0.806      70
+F           0.986   0.986     0.986      70
+G           0.855   0.843     0.849      70
+H           0.855   0.929     0.890      70
+I           0.972   0.986     0.979      70
+J           0.943   0.714     0.813      70
+K           0.938   0.857     0.896      70
+L           0.986   0.986     0.986      70
+M           0.719   0.657     0.687      70
+N           0.824   0.400     0.538      70
+O           0.800   0.743     0.770      70
+P           0.864   0.729     0.791      70
+Q           0.805   0.943     0.868      70
+R           0.969   0.900     0.933      70
+S           0.640   0.786     0.705      70
+T           0.759   0.857     0.805      70
+U           0.864   1.000     0.927      70
+V           0.906   0.829     0.866      70
+W           0.920   0.986     0.952      70
+X           0.967   0.843     0.901      70
+Y           0.882   0.957     0.918      70
+Z           0.733   0.786     0.759      70
+Average     0.860   0.825     0.836    1820
+
+Per letter, only photos with a hand:
+Letter  Precision  Recall  F1-score  Photos
+A           0.765   0.743     0.754      70
+B           0.986   1.000     0.993      70
+C           0.791   0.791     0.791      67
+D           0.698   0.617     0.655      60
+E           0.926   0.820     0.870      61
+F           0.986   0.986     0.986      70
+G           0.855   0.952     0.901      62
+H           0.855   0.929     0.890      70
+I           0.972   0.986     0.979      70
+J           0.943   0.833     0.885      60
+K           0.938   0.857     0.896      70
+L           0.986   0.986     0.986      70
+M           0.719   0.687     0.702      67
+N           0.824   0.444     0.577      63
+O           0.800   0.788     0.794      66
+P           0.864   0.750     0.803      68
+Q           0.805   0.985     0.886      67
+R           0.969   0.900     0.933      70
+S           0.640   0.846     0.728      65
+T           0.759   0.896     0.822      67
+U           0.864   1.000     0.927      70
+V           0.906   0.841     0.872      69
+W           0.920   0.986     0.952      70
+X           0.967   0.843     0.901      70
+Y           0.882   0.957     0.918      70
+Z           0.733   0.786     0.759      70
+Average     0.860   0.854     0.852    1752
+
+Most common mistakes:
+  M read as S: 14 times
+  N read as T: 13 times
+  D read as Z: 13 times
+  Z read as D: 13 times
+  C read as O: 10 times
+  E read as S: 10 times
+  N read as A: 10 times
+  A read as Y: 9 times
+  O read as C: 9 times
+  N read as M: 7 times
+  P read as Q: 7 times
+  V read as W: 6 times
+  H read as P: 5 times
+  S read as M: 5 times
+  D read as Q: 5 times
+
+Final model (model/sign_cnn_long.keras, not used by app.py):
+Trained on all 7 people, so no person is left to test it.
+Its accuracy on a new person is ESTIMATED by the cross-validation above:
+82.5% +/- 13.5% on all photos (average +/- standard deviation).
